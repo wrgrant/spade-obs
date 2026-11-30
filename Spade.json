@@ -34,7 +34,7 @@
         "is_local_file": false,
         "url": "http://127.0.0.1:45100/overlay",
         "width": 352,
-        "height": 560,
+        "height": 336,
         "shutdown": true
       }
     },

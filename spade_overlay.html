@@ -35,16 +35,8 @@
   <dl>
     <dt>Input</dt><dd id="input">—</dd>
     <dt>Longest gap</dt><dd id="gap">—</dd>
-    <dt>Frames received</dt><dd id="frames">—</dd>
     <dt>Partial frames</dt><dd id="incomplete">—</dd>
-    <dt>Input timeouts</dt><dd id="timeouts">—</dd>
     <dt>Roll</dt><dd id="roll">—</dd>
-    <dt>Accel x/y/z</dt><dd id="acceleration">—</dd>
-    <dt>Frame ID</dt><dd id="frame-id">—</dd>
-    <dt>Frame age</dt><dd id="age">—</dd>
-    <dt>Firmware</dt><dd id="firmware">—</dd>
-    <dt>Light command</dt><dd id="pwm">—</dd>
-    <dt>Viewers</dt><dd id="viewers">—</dd>
   </dl>
 </main>
 <script>
@@ -77,17 +69,8 @@
     set('stream-state', live ? 'Video live' : stream?.state === 'idle' ? 'Video idle' : 'Waiting for video');
     set('input', live ? [unit(stream.input_fps, ' fps'), stream.resolution?.join('×')].filter(Boolean).join(' · ') || null : null);
     set('gap', live ? unit(stream.largest_input_gap_ms, ' ms') : null);
-    set('frames', stream?.frames_received);
     set('incomplete', stream?.incomplete_frames);
-    set('timeouts', stream?.input_timeouts);
     set('roll', live ? unit(stream.roll_deg, '°') : null);
-    set('acceleration', live ? stream.acceleration_raw?.join(' / ') : null);
-    set('frame-id', live ? stream.camera_frame_id : null);
-    const age = stream?.last_frame_age_ms;
-    set('age', age >= 1000 ? `${(age / 1000).toFixed(1)} s` : unit(age, ' ms'));
-    set('firmware', device?.firmware_version_code);
-    set('pwm', unit(device?.pwm, '%'));
-    set('viewers', stream?.viewers);
   }
 
   async function refresh() {

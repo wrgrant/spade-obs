@@ -28,13 +28,14 @@ The **Spade Diagnostics** source is included in recordings while visible. Toggle
 | OBS source | Settings |
 | --- | --- |
 | **Media Source** | Turn off **Local File**. Set **Input** to `http://127.0.0.1:45100/stream`, **Input Format** to `mpjpeg`, and **Network Buffering** to 0 MB. Use `/raw` for the original full-frame camera feed. |
-| **Browser Source** | Set **URL** to `http://127.0.0.1:45100/overlay`, **Width** to 352, and **Height** to 560. Position it above the video in Sources. |
+| **Browser Source** | Set **URL** to `http://127.0.0.1:45100/overlay`, **Width** to 352, and **Height** to 336. Position it above the video in Sources. |
 
 ## What the diagnostics mean
 
 - Battery percentage is estimated from measured voltage. The overlay also shows voltage and the camera's charging flag.
 - The overlay reports native input FPS and partial JPEGs. The leveled preview adds a 100 ms buffer and presents 25 frames per second to OBS, repeating a frame when a new one is late.
 - Use `http://127.0.0.1:45100/status` to read the underlying JSON. Data and video are served on the local computer.
+- The tested Spade acknowledged PWM light commands and reported the requested values back, including 0% and 10%. Its LEDs showed no visible brightness change. The `pwm` field in `/status` reports the device's setting.
 
 See [Architecture](ARCHITECTURE.md) for the data flow. The device protocol was documented by Sean Pesce in [Spade-Web-Viewer](https://github.com/SeanPesce/Spade-Web-Viewer).
 
