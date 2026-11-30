@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spade diagnostics</title>
+<style>
+  :root { color-scheme: dark; font: 20px/1.25 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: transparent; color: #f5f6f8; }
+  main { padding: 18px 20px 20px; border: 1px solid #50545d; border-radius: 12px; background: #15171bea; }
+  header { padding-bottom: 14px; border-bottom: 1px solid #454951; }
+  h1 { margin: 0 0 2px; color: #cbd0d8; font-size: 20px; font-weight: 600; }
+  .battery { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  #battery-value { font-size: 50px; line-height: 1.02; font-weight: 700; letter-spacing: -2px; }
+  #voltage { color: #cbd0d8; white-space: nowrap; }
+  #battery-state { margin: 4px 0 0; min-height: 25px; font-weight: 600; }
+  header[data-state="low"] #battery-state, header[data-state="low"] #battery-value { color: #ffd280; }
+  header[data-state="critical"] #battery-state, header[data-state="critical"] #battery-value { color: #ffaaa2; }
+  header[data-state="charging"] #battery-state { color: #96e4b5; }
+  #stream-state { margin: 12px 0 8px; font-weight: 650; }
+  #stream-state[data-live="true"] { color: #a5e9bf; }
+  dl { margin: 0; display: grid; grid-template-columns: 1fr auto; column-gap: 8px; row-gap: 5px; font-size: 18px; }
+  dt, dd { margin: 0; }
+  dt { color: #cbd0d8; }
+  dd { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+</style>
+<main aria-label="Spade diagnostics">
+  <header id="battery" data-state="unknown">
+    <h1>Spade battery</h1>
+    <div class="battery"><output id="battery-value">—</output><span id="voltage">—</span></div>
+    <p id="battery-state" role="status">Connecting</p>
+  </header>
+  <p id="stream-state">Waiting for video</p>
+  <dl>
+    <dt>Input</dt><dd id="input">—</dd>
+    <dt>Longest gap</dt><dd id="gap">—</dd>
+    <dt>Frames received</dt><dd id="frames">—</dd>
+    <dt>Partial frames</dt><dd id="incomplete">—</dd>
+    <dt>Input timeouts</dt><dd id="timeouts">—</dd>
+    <dt>Roll</dt><dd id="roll">—</dd>
+    <dt>Accel x/y/z</dt><dd id="acceleration">—</dd>
+    <dt>Frame ID</dt><dd id="frame-id">—</dd>
+    <dt>Frame age</dt><dd id="age">—</dd>
+    <dt>Firmware</dt><dd id="firmware">—</dd>
+    <dt>Light command</dt><dd id="pwm">—</dd>
+    <dt>Viewers</dt><dd id="viewers">—</dd>
+  </dl>
+</main>
+<script>
+  const dash = '—';
+  const set = (id, value) => { document.getElementById(id).textContent = value ?? dash; };
+  const unit = (value, suffix) => Number.isFinite(value) ? `${value}${suffix}` : null;
+
+  function render(device, stream) {
+    const percent = device?.battery_percent_estimate;
+    const voltage = device?.battery_mv;
+    const hasReading = Number.isFinite(percent);
+    let state = 'unknown';
+    let message = 'Camera offline';
+    if (device?.charging) {
+      state = 'charging';
+      message = 'Charging';
+    } else if (hasReading) {
+      state = percent <= 5 ? 'critical' : percent <= 10 ? 'low' : 'normal';
+      message = state === 'normal' ? 'On battery' : state === 'low' ? 'Low battery' : 'Charge now';
+    } else if (device && (device.firmware_version_code != null || device.pwm != null)) {
+      message = 'Battery reading unavailable';
+    }
+    document.getElementById('battery').dataset.state = state;
+    set('battery-value', hasReading ? `≈${percent}%` : null);
+    set('voltage', voltage > 0 ? `${(voltage / 1000).toFixed(2)} V` : null);
+    set('battery-state', message);
+
+    const live = stream?.state === 'live';
+    document.getElementById('stream-state').dataset.live = live;
+    set('stream-state', live ? 'Video live' : stream?.state === 'idle' ? 'Video idle' : 'Waiting for video');
+    set('input', live ? [unit(stream.input_fps, ' fps'), stream.resolution?.join('×')].filter(Boolean).join(' · ') || null : null);
+    set('gap', live ? unit(stream.largest_input_gap_ms, ' ms') : null);
+    set('frames', stream?.frames_received);
+    set('incomplete', stream?.incomplete_frames);
+    set('timeouts', stream?.input_timeouts);
+    set('roll', live ? unit(stream.roll_deg, '°') : null);
+    set('acceleration', live ? stream.acceleration_raw?.join(' / ') : null);
+    set('frame-id', live ? stream.camera_frame_id : null);
+    const age = stream?.last_frame_age_ms;
+    set('age', age >= 1000 ? `${(age / 1000).toFixed(1)} s` : unit(age, ' ms'));
+    set('firmware', device?.firmware_version_code);
+    set('pwm', unit(device?.pwm, '%'));
+    set('viewers', stream?.viewers);
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch('/status', {cache: 'no-store', signal: AbortSignal.timeout(3000)});
+      if (!response.ok) throw new Error(`Status HTTP ${response.status}`);
+      const {device, stream} = await response.json();
+      render(device, stream);
+    } catch {
+      render(null, null);
+      set('battery-state', 'Relay unavailable');
+    }
+    setTimeout(refresh, 2000);
+  }
+  refresh();
+</script>
+</html>

@@ -1,0 +1,140 @@
+{
+  "name": "Spade",
+  "version": 2,
+  "resolution": {
+    "x": 1920,
+    "y": 1080
+  },
+  "groups": [],
+  "sources": [
+    {
+      "name": "Spade Camera",
+      "uuid": "f5fa258a-fcf5-489c-b665-f233d1cf724f",
+      "id": "ffmpeg_source",
+      "versioned_id": "ffmpeg_source",
+      "enabled": true,
+      "muted": true,
+      "settings": {
+        "is_local_file": false,
+        "input": "http://127.0.0.1:45100/stream",
+        "input_format": "mpjpeg",
+        "buffering_mb": 0,
+        "close_when_inactive": true,
+        "reconnect_delay_sec": 2
+      }
+    },
+    {
+      "name": "Spade Diagnostics",
+      "uuid": "60bbed2b-6866-48bf-b03c-313bd43af7f5",
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "enabled": true,
+      "muted": true,
+      "settings": {
+        "is_local_file": false,
+        "url": "http://127.0.0.1:45100/overlay",
+        "width": 352,
+        "height": 560,
+        "shutdown": true
+      }
+    },
+    {
+      "name": "Spade",
+      "uuid": "1e9711a7-7ec6-4b8c-8577-934934fc9cc3",
+      "id": "scene",
+      "versioned_id": "scene",
+      "settings": {
+        "id_counter": 2,
+        "items": [
+          {
+            "name": "Spade Camera",
+            "source_uuid": "f5fa258a-fcf5-489c-b665-f233d1cf724f",
+            "id": 1,
+            "visible": true,
+            "locked": true,
+            "align": 5,
+            "bounds_align": 0,
+            "rot": 0,
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "pos_rel": {
+              "x": -1.7777777777777777,
+              "y": -1.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_rel": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_ref": {
+              "x": 1920,
+              "y": 1080
+            },
+            "bounds_type": 2,
+            "bounds": {
+              "x": 1920,
+              "y": 1080
+            },
+            "bounds_rel": {
+              "x": 3.5555555555555554,
+              "y": 2.0
+            }
+          },
+          {
+            "name": "Spade Diagnostics",
+            "source_uuid": "60bbed2b-6866-48bf-b03c-313bd43af7f5",
+            "id": 2,
+            "visible": true,
+            "locked": true,
+            "align": 5,
+            "bounds_align": 0,
+            "rot": 0,
+            "pos": {
+              "x": 1544,
+              "y": 40
+            },
+            "pos_rel": {
+              "x": 1.0814814814814815,
+              "y": -0.9259259259259259
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_rel": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "scale_ref": {
+              "x": 1920,
+              "y": 1080
+            },
+            "bounds_type": 0,
+            "bounds": {
+              "x": 0,
+              "y": 0
+            },
+            "bounds_rel": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "current_scene": "Spade",
+  "current_program_scene": "Spade",
+  "scene_order": [
+    {
+      "name": "Spade"
+    }
+  ],
+  "current_transition": "Fade",
+  "transition_duration": 300
+}
